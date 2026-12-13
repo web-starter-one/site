@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+@layer base {
+  /* Tailwind preflight sets cursor: default on buttons. Clickable
+     controls should show a pointer; disabled stays the default. */
+  button:not(:disabled),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+:root {
+  /* NAV-STICKY/POUR-SCROLL-FIX: the members nav's height (`h-14`) — a
+     layout constant, not a color token, so it lives outside the dark-
+     theme block below (same value in both themes; the nav's HEIGHT never
+     changes, only its fill does). This is the one place that number is
+     spelled out: `members-nav.tsx` reads it for the bar's own `h-`,
+     `app/members/layout.tsx` and `app/admin/layout.tsx` read it for the
+     `pt-` that gives fixed-positioned content back the flow space it no
+     longer occupies, and the pour session app-shell (pour-session.tsx)
+     reads it for its explicit `calc(100dvh - ...)` root height. Three
+     consumers, one source — none of them can drift out of sync with the
+     nav's actual height the way three independent hardcoded `3.5rem`s
+     could. */
+  --nav-h: 3.5rem;
+  --page: #e6e9ef;
+  --surface: #ffffff;
+  /* Second elevation step, for a control that sits ON a surface (e.g. a
+     button inside a modal) rather than directly on the page — barely
+     distinguishable from `surface` in light mode (this theme expresses
+     elevation with shadow, not a lightness ramp), but see the dark block
+     below, where it's the step that actually does the work. */
+  --surface-2: #eff1f5;
+  /* BAR-TONE: a role-based fill for persistent CHROME bars (the members
+     nav, the pour session's capture bar, its mobile menu sheet) — see the
+     dark block below for why this needs to be its own token, distinct
+     from `surface`. No light-theme consumer exists today (the public
+     funnel's own top bar doesn't use this token), so this just mirrors
+     `surface` for parity with every other token having a value in both
+     themes. */
+  --surface-bar: #ffffff;
+  /* NAV-TONE-2: chrome bars need their own subtle border too, distinct
+     from `--border` — ADMIN-CARD-CONTRAST lifted `--border` to a strong
+     3:1 edge for CARDS sitting on the lifted `--surface`, but a bar
+     sitting on `--surface-bar` (which stayed at its old, unlifted value)
+     has no such contrast requirement to meet: it's chrome, not a
+     card boundary a user needs to visually parse, so it stays as subtle
+     as live's actual bar divider. No light-theme consumer today (mirrors
+     `--border`'s light value for parity, same reasoning as
+     `--surface-bar` above). */
+  --border-bar: #c9ced8;
+  --ink: #111827;
+  --muted: #4b5563;
+  /* A stronger secondary tone than `muted`, for text that has to hold up
+     against a low-contrast fill (an inactive pill's own background),
+     rather than sitting directly on `page`/`surface`. Same idea as
+     `muted`, just not as far as `ink`. */
+  --muted-strong: #374151;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --border: #c3c9d4;
+  --border-strong: #98a1b0;
+  --link: #1d4ed8;
+  --accent-hover: #1d4ed8;
+  --success: #15803d;
+  --warning: #b45309;
+  --error: #b91c1c;
+  /* Dashboard reporting color roles (V1.4) — named by meaning, not hue.
+     Light values mirror success/error/ink so the same classes work if a
+     light reporting surface is ever added; dark block re-points below. */
+  --money-in: #15803d;
+  --money-out: #b91c1c;
+  --count-neutral: #111827;
+  /* Achievement gold — same hex as filled star ratings (GOLD-STARS /
+     `#FBBF24`). Intentionally NOT re-pointed in the dark theme below:
+     gold means "top mark" in both themes, same as the star glyph. Do not
+     collapse this with `warning` (status text; light theme is a different
+     amber). */
+  --gold: #fbbf24;
+  /* LIT-SURFACES: warm cream panels that stay light even under the
+     members dark theme — for product covers (and hero copy) that need
+     a parchment ground against `page`. Values ARE the light-theme
+     `page` / `ink` / `muted` / `link` pair; they are NOT remapped in
+     `[data-theme="dark"]` below, because remapping would defeat the
+     point. Measured AA on this fill: ink 15.5:1, muted 5.7:1,
+     link 4.9:1 (same pairings as light `page`). */
+  --lit: #ffffff;
+  --lit-ink: #111827;
+  --lit-muted: #4b5563;
+  --lit-link: #1d4ed8;
+}
+
+/* KIT-015 (J42): the kit has one look, the neutral one in :root above.
+   The member and admin layouts still carry data-theme="dark" and
+   data-admin; no color is set for them, so they use the :root values. */
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-bricolage);
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-bar: var(--surface-bar);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-bar: var(--border-bar);
+  --color-link: var(--link);
+  --color-accent-hover: var(--accent-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-money-in: var(--money-in);
+  --color-money-out: var(--money-out);
+  --color-count-neutral: var(--count-neutral);
+  --color-gold: var(--gold);
+  --color-lit: var(--lit);
+  --color-lit-ink: var(--lit-ink);
+  --color-lit-muted: var(--lit-muted);
+  --color-lit-link: var(--lit-link);
+}
+
+body {
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: var(--font-inter);
+  font-size: 1rem;
+}
+
+/* Checkout's sheet is white; without this, the unpainted canvas
+   (`--page` cream on `body`) shows as a strip below the footer on phones.
+   Scoped to checkout so the rest of the funnel keeps the cream canvas. */
+html:has([data-checkout-canvas]),
+body:has([data-checkout-canvas]) {
+  background-color: #fff;
+}
+/* :has([data-theme="dark"]) (a descendant match), not :has(> [data-theme=
+   "dark"]) (a direct-child match) — the Tailwind v4/Lightning CSS build
+   silently drops the whole rule for the `> ` leading-combinator form
+   instead of erroring, so this deliberately uses the plain descendant
+   form, which survives the build. Descendant, not just direct child, is
+   also the more robust match if a future layout ever adds a wrapper
+   between body and app/members/layout.tsx's themed element. */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-bricolage);
+  font-weight: 700;
+}
+
+/* Admin Overview KPI values — unlayered so body Inter at 700 cannot lose
+   to the h1–h3 Bricolage rule if the element type ever shifts. */
+.admin-overview-value {
+  font-family: var(--font-inter);
+  font-size: 40px;
+  font-weight: 800;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: left;
+}
+
+/* KIT-015 (J42): a figure that fits its card. Used through
+   app/admin/fit-figure.tsx, which sets --fit-em (the text's width in em)
+   and --fit-max (the largest size). 100cqi is the wrapper's width. */
+.fit-figure {
+  font-size: clamp(13px, calc(100cqi / var(--fit-em, 6)), var(--fit-max, 40px));
+  line-height: 1.1;
+}
+
+/* Purchase / subscribe / Fire Pro sheet titles (V5.1) — same unlayered
+   Bricolage setup as h1–h3, spelled out so a Tailwind utility can never
+   quietly lose to body Inter if the element type or cascade shifts. */
+.purchase-sheet-title {
+  font-family: var(--font-bricolage);
+  font-weight: 700;
+}
+
+/* Edge/IE inject their own reveal-password and clear-field icons inside
+   password inputs, which clash with our custom Show/Hide toggle. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Horizontally-scrolling pill filter rows (e.g. the Fire App gallery's
+   difficulty/skill filters) still scroll normally with touch/trackpad —
+   this only hides the scrollbar track itself, so the row reads as a clean
+   row of chips rather than a visibly scrollable widget. */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* components/slider.tsx — a native <input type="range"> restyled to match
+   the design tokens. The two browser engines require separate pseudo-
+   element rules (no shared shorthand exists), so this can't be expressed
+   as Tailwind utility classes alone. Comfortable 28px thumb for a touch
+   target; thumb margin offsets are half the (thumb − track) height so the
+   thumb sits centred on the track in both engines. */
+.pour-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+/* POUR-POLISH-2 item 1: `border-strong` measures only ~1.7:1 against
+   `page` in the dark theme (see design.mdc's dark-theme table) — fine for
+   a decorative edge, not for the track itself, which IS the slider's whole
+   visible extent and needs the 3:1 non-text minimum. rgba(255,255,255,0.4)
+   measures ~3.8:1 against `page`/`surface` alike (see pour-session.tsx's
+   FIELD_BORDER note for the full math) — a literal value rather than a
+   token since it's lighter than any existing border token, same
+   "documented one-off" precedent as this slider's own accent thumb below. */
+.pour-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.pour-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.pour-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  /* accent, not ink (SLIDER-THUMB) — a documented exception to design.mdc's
+     "orange = CTA only" rule; see that rule's own entry for why a value
+     display like this thumb is exempt. */
+  background: var(--accent);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.pour-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+/* PAGE-POLISH-3 item 2: a mouse/keyboard user gets the same three signals
+   every other control on this page now does — hover (larger thumb) and
+   active/pressed (smaller thumb) stay scale-only transforms, color-
+   agnostic, unaffected by SLIDER-THUMB's fill change above. The focus-
+   visible ring DID need restyling, though: it used to be `accent` on an
+   `ink` thumb (clear contrast against both); now that the thumb itself is
+   `accent`, an `accent` ring would sit flush against a same-color fill at
+   its inner edge — restyled to `white` instead, which reads clearly
+   against both the thumb and the page/track behind it. */
+.pour-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.pour-slider:hover::-moz-range-thumb {
+  transform: scale(1.12);
+}
+.pour-slider:active::-webkit-slider-thumb {
+  transform: scale(0.92);
+}
+.pour-slider:active::-moz-range-thumb {
+  transform: scale(0.92);
+}
+.pour-slider:focus-visible {
+  outline: none;
+}
+.pour-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px white;
+}
+.pour-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px white;
+}
+/* The foam slider's unset state (U1c) — the thumb sits at its numeric
+   default (0) but reads as untouched: an outlined surface knob instead of
+   a solid accent one. First drag replaces this class (see foam-slider.tsx). */
+.pour-slider-inactive::-webkit-slider-thumb {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+}
+.pour-slider-inactive::-moz-range-thumb {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+}
+
+/* Support chat pre-stream thinking indicator (100k pattern, our tokens). */
+.support-chat-thinking-label {
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  background-image: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    var(--muted) 32%,
+    color-mix(in srgb, var(--muted) 68%, var(--ink)) 42%,
+    color-mix(in srgb, var(--muted) 22%, var(--ink)) 50%,
+    color-mix(in srgb, var(--muted) 68%, var(--ink)) 58%,
+    var(--muted) 68%,
+    var(--muted) 100%
+  );
+  background-size: 5.5rem 100%;
+  background-repeat: repeat-x;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: support-chat-thinking-label-shimmer 1.45s linear infinite;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .support-chat-thinking-label {
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@keyframes support-chat-thinking-label-shimmer {
+  0% {
+    background-position: 0 50%;
+  }
+
+  100% {
+    background-position: 5.5rem 50%;
+  }
+}
+
+.support-chat-thinking-rect-1 {
+  animation: support-chat-thinking-pulse 1.6s ease-in-out infinite;
+}
+
+.support-chat-thinking-rect-2 {
+  animation: support-chat-thinking-pulse 1.6s ease-in-out infinite 0.2s;
+}
+
+.support-chat-thinking-rect-3 {
+  animation: support-chat-thinking-pulse 1.6s ease-in-out infinite 0.4s;
+}
+
+@keyframes support-chat-thinking-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-chat-thinking-label {
+    animation: none;
+    background-image: none;
+    background-clip: border-box;
+    -webkit-background-clip: border-box;
+    -webkit-text-fill-color: var(--muted);
+    color: var(--muted);
+  }
+
+  .support-chat-thinking-rect-1,
+  .support-chat-thinking-rect-2,
+  .support-chat-thinking-rect-3 {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* Pour-history photos must stay hard-square. WebKit will otherwise clip
+   media to a parent's border-radius when filter/overflow meet a rounded
+   card — !important + explicit 0 on the cropper and its media beats that.
+   Also kill iOS Safari's default <button> radius. */
+.history-square-media,
+.history-square-media img,
+.history-square-media video {
+  border-radius: 0 !important;
+  -webkit-border-radius: 0 !important;
+}
+button.history-square-media {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Shared purchase / subscribe / Fire Pro sheets (Modal panel). */
+@keyframes purchase-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (min-width: 640px) {
+  @keyframes purchase-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

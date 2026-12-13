@@ -1,0 +1,290 @@
+/* KIT-028 (J55): the members home and the product pages. The layout and
+   the measures follow the dashboard and the module page of the owner's
+   course site. The colors are the kit's own (app/globals.css, J42). */
+
+.main {
+  width: 100%;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 4rem;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+}
+.productMain {
+  max-width: 64rem;
+}
+.main h1 {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  margin: 0 0 1.5rem;
+}
+
+/* A video's place: 16 to 9, the same frame for a real video and for the
+   placeholder player. */
+.media {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #111318;
+}
+.media iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The placeholder player. */
+.player {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, #2a2f3a 0%, #111318 70%);
+  color: #ffffff;
+}
+.playerPlay {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+.playerPlay svg {
+  margin-left: 5px;
+}
+.playerBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 14px 10px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+.playerProgress {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.playerControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.92);
+}
+.playerSpacer {
+  flex: 1;
+}
+
+/* The product cards on the members home. */
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 0.875rem;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.75rem;
+  min-height: 11.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.thumb img {
+  object-fit: cover;
+}
+.copy {
+  min-width: 0;
+  padding: 0.25rem 0.75rem 0.25rem 0;
+}
+.copy h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  line-height: 1.25;
+  margin: 0;
+}
+.summary {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 11rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.25rem;
+  margin-top: 0.7rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.action:hover {
+  background: var(--accent-hover);
+}
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+}
+.locked svg {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+/* A product's page. */
+.back {
+  display: inline-block;
+  margin-bottom: 2rem;
+  color: var(--link);
+  text-decoration: underline;
+}
+.productMain h1 {
+  margin-bottom: 0.35rem;
+}
+.pageSummary {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.videos {
+  display: grid;
+  gap: 1.5rem;
+}
+.video {
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.videoHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding: 0.3rem 0.25rem 0.8rem;
+}
+.videoLabel {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.videoTitle {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.materials {
+  margin-top: 2.5rem;
+}
+.materials h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+}
+.materials ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.materials li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.materials a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+/* The app's page: the app's place. */
+.app {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.app img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.notice {
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  text-align: center;
+}
+.notice p {
+  margin: 0;
+}
+.notice p + p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.main :is(a, button):focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .main {
+    padding: 1.75rem 1rem 3rem;
+  }
+  .card {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 0.65rem;
+  }
+  .thumb {
+    max-height: 15rem;
+  }
+  .copy {
+    padding: 0.25rem 0.35rem 0.5rem;
+  }
+  .action {
+    width: 100%;
+  }
+}

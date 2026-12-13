@@ -1,0 +1,56 @@
+---
+description: Design system and UI standards for this project — applies to all UI work.
+alwaysApply: true
+---
+
+# Design Rules
+
+These apply to every page, component, and UI change. Follow them exactly — do not invent a different look per page.
+
+## Standing principles (these never change)
+
+- **Reuse before creating.** Before building any UI element, look for an existing component (button, modal, card, form field, nav) and reuse it. Only create a new component if none fits. NEVER reinvent an element that already exists.
+- **Responsive, mobile-first.** Every page and component must work on a phone first, then scale up. Use fluid layouts. NEVER use fixed widths that break on small screens.
+- **Accessible — measured, never eyeballed.** Meet WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text against its background. **Borders follow WCAG non-text contrast (two tiers):** structural borders that carry meaning — table row dividers, section separators, input outlines — measure **at least 3:1** against their background; purely incidental borders (decorative card edges) may be softer. Set every contrast value by measuring against the standard — NEVER tune contrast by eye or by "a bit darker" iteration; the standard already has the number. Body text at least 16px. NEVER use low-contrast text (light gray on white, mid-gray on dark). Make tap targets comfortably large (around 44×44px).
+- **Minimalist — no slop.** ONE clear title per section. Do NOT add decorative preheaders, subtitles that restate the title, or filler sentences describing what a section does. Prefer white space and clarity over extra words and elements. If it doesn't help the user understand or act, cut it.
+- **Consistent.** Use only the tokens and components the site already has. The same element looks the same everywhere — every modal matches every other modal; every primary button is identical.
+- **Solid by default.** Outline/ghost buttons are not used as a default anywhere in the app — buttons are full/solid, and hierarchy is communicated with color, not by removing the background. Reserve any non-solid treatment for rare, explicitly justified cases.
+
+## Design tokens
+
+The site's colors are the tokens in `app/globals.css`. Use only those tokens, through their Tailwind names (`bg-page`, `bg-surface`, `text-ink`, `text-muted`, `bg-accent`, `text-accent-ink`, `border-border`, and so on). NEVER write a color value into a component.
+
+- `page`, `surface`, `surface-2`: the page background, a card on it, and a control that sits on a card.
+- `ink`, `muted`, `muted-strong`: primary text, secondary text, and secondary text on a low-contrast fill.
+- `accent`, `accent-hover`, `accent-ink`: the main action on a screen, its hover, and the text on it. ONE accent action per screen.
+- `link`: link text.
+- `border`, `border-strong`: card edges, and dividers and input outlines.
+- `success`, `warning`, `error`: status meaning only, never decoration.
+
+The members area and the admin are dark: `data-theme="dark"` on `app/members/layout.tsx` and `app/admin/layout.tsx` re-points every token, so a component needs no color of its own for the dark pages. Every other page is light.
+
+Fonts: Bricolage Grotesque for headings and Inter for body and UI, loaded in `app/layout.tsx`. Body text is 16px.
+
+Buttons, form fields, cards and modals: copy the classes of one that exists. Do not restyle them.
+
+## Charts
+
+- Use a standard chart type that fits the data: line for trends over time, bar for comparing categories. Do NOT invent custom chart styles.
+- Label both axes clearly, with units. NEVER cram axis tick labels so tightly they overlap — show fewer ticks or rotate them so each stays readable.
+- Start the y-axis at zero for bar charts, so comparisons aren't misleading.
+- Keep it clean: a clear title, a legend only when needed, no 3D and no decorative gridlines or effects. Use the site's tokens.
+
+## Admin reports: color only when it carries meaning
+
+1. **Neutral ink is the default.** Counts, volumes, rates, ratios, and labels render in `ink`. Secondary context uses `muted`. If a number carries no judgment, it carries no color.
+2. **Green = money in / favorable** (`money-in`). Revenue, order value, customer value, money bars, and earned-money trend lines.
+3. **Red = money out / unfavorable** (`money-out`). Ad spend, every cost cell and cost line, money lost, and the spend trend line.
+4. **Profit is the verdict figure:** green when positive, red when negative. Never any other color.
+5. **Delta chips color by good, not direction.** A falling cost is a green ▼; a rising cost is a red ▲.
+6. **Blue and yellow are split-test arm identity only** — that is their one meaning, on the split-test pages.
+7. **Never color alone.** Every red or green figure also carries its sign, arrow, or word (+, −, ▲, ▼, "cost"), so meaning survives color-blindness and grayscale.
+8. **Charts follow the same semantics.** Count series = `count-neutral`. Money series = `money-in`. Spend series = `money-out`.
+
+---
+
+*Keep this file lean — it loads on every Cursor task.*

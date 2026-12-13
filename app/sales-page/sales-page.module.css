@@ -1,0 +1,2436 @@
+/*
+ * Page-scoped dark palette for the main product sales page only.
+ * These custom properties live on `.page` (the page's own root wrapper),
+ * not on `:root` or `[data-theme="dark"]` — they never touch the app-wide
+ * design tokens in app/globals.css, and no other route can see them.
+ * Values are copied 1:1 from the owner-approved mockup
+ * (design-reference/milk-foaming-secret-mockup.html).
+ */
+.page {
+  /* KIT-018 (J42, J45): the kit's neutral look. The names --orange and
+     --orange-deep are kept from the page this came from; they hold the
+     accent blue now. */
+  --bg: #ffffff;
+  --header: #ffffff;
+  --surface: #f3f5f8;
+  --surface-2: #e9edf2;
+  --line: #d5dae2;
+  --line-strong: #b4bcc8;
+  --text: #111827;
+  --muted: #4b5563;
+  --orange: #2563eb;
+  --orange-deep: #1d4ed8;
+  --foam: #e6e9ef;
+  --slate: #64748b;
+  /* KIT-019: the values below differ between the light and the dark version. */
+  --card: #ffffff;
+  --on-accent: #ffffff;
+  --bar: rgba(255, 255, 255, 0.98);
+  --shadow: rgba(17, 24, 39, 0.12);
+  --hover: rgba(17, 24, 39, 0.06);
+  --radius: 14px;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 18.5px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ui {
+  font-family: var(--font-sora), system-ui, sans-serif;
+}
+
+/* Upsell 2 only — remap the sales-letter faces to the
+   brand stack (Bricolage headings / Inter everything else). Sora ExtraBold
+   at hero size was reading as a chunky 2010s landing-page face; Source
+   Serif made body copy look old-fashioned against the dark page. The
+   Milk Foaming sales page keeps its own Sora + Source Serif pairing. */
+.upsellPage {
+  --font-sora: var(--font-inter);
+  --font-source-serif: var(--font-inter);
+  /* ONE card fill: ecover-matched #2E2415. Separation is the 38% white
+     border (members ADMIN-CARD-CONTRAST), never a second brown. */
+  --surface: #f3f5f8;
+  --surface-2: #f3f5f8;
+  --line: #c3c9d4;
+  --line-strong: #c3c9d4;
+  /* Secondary text: 60% white → ~6.4:1 on #2E2415 (AA). */
+  --muted: #4b5563;
+  /* Vertical rhythm: 24 / 32 / 48 / 64 / 96 */
+  --space-1: 24px;
+  --space-2: 32px;
+  --space-3: 48px;
+  --space-4: 64px;
+  --space-5: 96px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+/* Content column stays 680; the page itself is full-bleed so offer /
+   band backgrounds can reach the viewport edges on desktop. */
+.upsellPage .main {
+  max-width: none;
+  padding: 0 0 var(--space-3);
+}
+@media (min-width: 720px) {
+  .upsellPage .main {
+    padding: 0 0 var(--space-4);
+  }
+}
+.upsellPage .upsellH2,
+.upsellPage .getList,
+.upsellPage .article,
+.upsellPage .footer {
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.upsellPage .getList {
+  gap: var(--space-1);
+  padding: var(--space-2) 20px 0;
+}
+@media (min-width: 720px) {
+  .upsellPage .getList {
+    gap: var(--space-2);
+    padding: var(--space-3) 0 0;
+  }
+}
+.upsellPage .upsellH2 {
+  margin: var(--space-3) auto 0;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+@media (min-width: 720px) {
+  .upsellPage .upsellH2 {
+    margin: var(--space-4) auto 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Header chrome lives in sales-header.tsx (Tailwind + scoped
+   data-theme="dark") so it matches MembersNav — no sales-page header
+   palette rules here. */
+
+.main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 0 40px;
+}
+@media (min-width: 720px) {
+  .main {
+    padding: 0 0 60px;
+  }
+}
+
+/* ---------- Video theater + player ---------- */
+/* Sibling of `main`, full width of `.page` (not 100vw — avoids scrollbar
+   horizontal overflow). Height collapses to the player so black ends at
+   the video's bottom edge. Mobile: same width as the reading column
+   (680). Desktop: break out to ~1.4× that column, capped so gutters stay. */
+.theater {
+  width: 100%;
+  max-width: 100%;
+  background: #000;
+  overflow: hidden;
+}
+.player {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+@media (min-width: 720px) {
+  .player {
+    /* 680 × 1.4 = 952; leave 24px breathing room each side of the viewport. */
+    max-width: min(952px, calc(100% - 48px));
+  }
+}
+
+/* Phone landscape: theater is the fixed viewport shell (black + overflow
+   clip). Player stays in-flow inside it, sized by height so 16:9 letterboxes.
+   hover/pointer keep this off desktop — min-width 720px matches many phones
+   in landscape, so orientation alone would fight the breakout above.
+   z-index 80 sits above header (40 / 60), buy bar (50), and comments (70). */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .theater:has(.player:not(.playerPortrait)) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 80;
+    display: flex;
+    justify-content: center;
+    /* 100dvh is the CSS fallback. SalesLandscapeFill overrides with
+       visualViewport.height when the URL bar collapses after rotate. */
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+  }
+  .player:not(.playerPortrait) {
+    width: auto;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+  }
+  /* Buy bar is z-50; expanded player is z-80. Hide the bar so it cannot
+     sit in front of the fullscreen VSL. Scoped to a 16:9 theater so
+     upsell 2 (portrait player) is unchanged. */
+  .page:has(.player:not(.playerPortrait)) .stickyCta {
+    display: none;
+  }
+  .page:has(.player:not(.playerPortrait)) .salesHeader {
+    display: none;
+  }
+}
+
+/* Sales header: sticky on desktop / fine pointer. Phone (same hover/pointer
+   pair as landscape expand + sticky video) scrolls away with the page. */
+.salesHeader {
+  position: sticky;
+  top: 0;
+}
+.stickyVslClose {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  /* relative, not static: still scrolls with the page, but stays the
+     containing block for NavMenuDrawer (absolute; top: 100%). Static
+     made the drawer position against the viewport and inverted open/close. */
+  .salesHeader {
+    position: relative;
+  }
+  /* Sales letter, plus the 16:9 upsell 1. Upsell 2 stays out via
+     .playerPortrait. Landscape expand still uses position:fixed and wins
+     when both match. */
+  .page:not(.upsellPage) > .theater,
+  .upsellPage:has(.player:not(.playerPortrait)) > .theater {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+  }
+  .page:not(.upsellPage) > .theater.theaterReleased,
+  .upsellPage:has(.player:not(.playerPortrait)) > .theater.theaterReleased {
+    position: static;
+  }
+  /* Same control as `.cHead button` (comments sheet close). */
+  .stickyVslClose {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    padding: 6px;
+  }
+  .theaterStuck .stickyVslClose {
+    display: block;
+  }
+}
+
+/* ---------- Title / channel / description ---------- */
+.watchMeta {
+  padding: 12px 16px 0;
+}
+.vtitle {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+@media (min-width: 720px) {
+  .vtitle {
+    font-size: 29px;
+  }
+}
+/* KIT-034 (J64, J73, J75): the letter layout. No site header, no video and
+   no comments.
+
+   It is modeled on the sales page of the Automatic Clients funnel by Alen
+   Sultanic and Robert Neckelius (a copy of automaticclients.com saved in
+   2022, measured 2026-12-12), the look many funnels have taken over:
+   - a dark blue band across the top with a small line above the headline
+     in a box (Barlow 600, 14 px, capitals, spaced), the headline in block
+     capitals (Barlow 800, 44 px, line height 1.2, white, with phrases in
+     amber and a soft shadow) and a much smaller subheadline (Inter 600,
+     18 px, white, one phrase underlined); 12, 27 and 16 px on a phone;
+   - under it the letter on a white sheet (8 px corners, a soft shadow) on
+     a pale blue-gray page (the model's black "start reading here" label
+     above the letter is left out, J77);
+   - the copy in 18 px black with a line height of 1.4, headings inside
+     the letter in bold red capitalized 32 px, and key sentences marked
+     with a yellow highlighter. */
+.pageLetter {
+  --font-sora: var(--font-inter);
+  background: #f5f8fb;
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+}
+.letterHero {
+  background:
+    radial-gradient(90% 120% at 100% 100%, rgba(122, 78, 190, 0.5) 0%, rgba(122, 78, 190, 0) 62%),
+    linear-gradient(180deg, #0a1643 0%, #14298f 100%);
+  color: #ffffff;
+}
+.letterHeroInner {
+  max-width: 1125px;
+  margin: 0 auto;
+  padding: 36px 15px 34px;
+  text-align: center;
+}
+.letterPre {
+  margin: 0;
+}
+.letterPre span {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 5px;
+  background: #0a1643;
+  font-family: var(--font-barlow), var(--font-inter), sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.letterHeadline {
+  margin: 15px 0 12px;
+  font-family: var(--font-barlow), var(--font-inter), sans-serif;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 4px rgba(0, 0, 0, 0.5);
+  text-wrap: balance;
+}
+.letterMark {
+  color: #f9b939;
+}
+.letterSub {
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #ffffff;
+  text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  text-wrap: balance;
+}
+.letterUnderline {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+/* The white sheet the letter is on. */
+.pageLetter .main {
+  max-width: 750px;
+  margin: 20px 12px 60px;
+  padding: 40px 4px 0;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.07);
+}
+.pageLetter .article {
+  padding-top: 0;
+}
+.pageLetter .article p {
+  margin-bottom: 20px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #000000;
+}
+.pageLetter .article strong,
+.pageLetter .leadIn {
+  font-weight: 700;
+  color: #000000;
+}
+.pageLetter .hl {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #ffe09a;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.pageLetter .article h2 {
+  margin: 34px 0 26px;
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+  color: #d20000;
+}
+/* The line before the offer is one more heading of the letter. */
+.pageLetter .bridge h2 {
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+  color: #d20000;
+}
+.pageLetter .bridgeOrange {
+  color: inherit;
+}
+.pageLetter .footer {
+  margin-top: 34px;
+}
+@media (min-width: 720px) {
+  .letterHeroInner {
+    padding: 56px 15px 52px;
+  }
+  .letterPre span {
+    padding: 0 20px;
+    font-size: 14px;
+    line-height: 33px;
+  }
+  .letterHeadline {
+    margin: 15px 0 10px;
+    font-size: 44px;
+  }
+  .letterSub {
+    font-size: 18px;
+    line-height: 25px;
+  }
+  .pageLetter .main {
+    margin: 50px auto 90px;
+    padding: 58px 19px 0;
+  }
+  .pageLetter .article h2 {
+    margin: 44px 0 30px;
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+.views {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.who b {
+  font-weight: 700;
+}
+.channelActs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-left: auto;
+}
+.reactBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  background: none;
+  border: none;
+  /* The same color as the page's text (--text on .page). */
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 999px;
+  transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+.reactBtn svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.reactBtn:hover {
+  opacity: 0.85;
+  background: var(--hover);
+}
+.reactBtnOn {
+  color: var(--orange);
+  opacity: 1;
+}
+.reactBtnOn svg {
+  stroke-width: 2.25;
+}
+/* SALES-DESC-TONEDOWN: no more filled/raised card here — a filled
+   surface this close under the headline and video pulled the eye away
+   from those two, which should dominate above the fold. A hairline
+   top separator (the page's own subtlest border token) recedes toward
+   --bg while still marking where the description starts; the body
+   text's own color is untouched and unaffected — see the contrast
+   note below. */
+.desc {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 16.5px;
+  color: var(--muted);
+}
+/* ---------- Upsell: masthead ---------- */
+/* Generous air above and below — the headline is the page's most
+   prominent element and must not sit cramped against the viewport. */
+.upsellMasthead {
+  padding: 36px 20px 26px;
+  text-align: center;
+}
+@media (min-width: 720px) {
+  .upsellMasthead {
+    padding: 56px 24px 36px;
+  }
+}
+.upsellHeadline {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  /* Mobile: proper headline weight across a typical "OMG Name, …" line. */
+  font-size: 34px;
+  /* Room for the emphasised underline at heading size — 1.2 clips it. */
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-wrap: balance;
+  max-width: 20em;
+  margin-inline: auto;
+}
+@media (min-width: 720px) {
+  .upsellHeadline {
+    font-size: 36px;
+    line-height: 1.35;
+  }
+}
+.upsellHeadlineEm {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
+}
+
+/* ---------- Upsell: portrait VSL cap ---------- */
+/* The 4:5 upsell video is full-bleed on mobile (<720 the player is already
+   narrower than 680), but capped on desktop so a portrait clip doesn't
+   tower. */
+@media (min-width: 720px) {
+  .playerPortrait {
+    max-width: 460px;
+  }
+}
+
+/* ---------- Upsell: section headings ---------- */
+.upsellH2 {
+  margin: 60px 20px 0;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (min-width: 720px) {
+  .upsellH2 {
+    margin: 80px 0 0;
+    font-size: 32px;
+  }
+}
+.upsellH2::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 16px auto 0;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+/* ---------- Upsell: product spotlight (real ecover) ---------- */
+/* No card, no border — the cover floats on a soft warm glow, centered,
+   like a product shot, not a UI panel. */
+.productSpot {
+  padding: 36px 24px 0;
+  text-align: center;
+  background: radial-gradient(
+    58% 44% at 50% 38%,
+    rgba(37, 99, 235, 0.1) 0%,
+    rgba(37, 99, 235, 0) 100%
+  );
+}
+/* The cover asset has its own flat dark backdrop baked in — frame it as
+   a deliberate rounded product card so that backdrop reads as intended,
+   not as a stray slab against the glow. */
+.productSpot .heroCover {
+  width: 216px;
+  height: auto;
+  /* Preflight makes img block-level — text-align can't center it. */
+  margin-inline: auto;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 26px 50px var(--shadow);
+}
+@media (min-width: 720px) {
+  .productSpot .heroCover {
+    width: 256px;
+  }
+}
+.productSpot h3 {
+  margin: 26px auto 0;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+@media (min-width: 720px) {
+  .productSpot h3 {
+    font-size: 28px;
+  }
+}
+.productSpot p {
+  margin: 10px auto 0;
+  max-width: 420px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------- Upsell: “what you'll make” showcase ---------- */
+/* Each card is one designed unit — a visceral photo of the drinks over a
+   large title + readable description, never a full-bleed image with a
+   caption lost beneath it. */
+.getList {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 20px 0;
+}
+@media (min-width: 720px) {
+  .getList {
+    gap: 32px;
+    padding: 40px 0 0;
+  }
+}
+.getItem {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 44px var(--shadow);
+}
+/* Upsell drink cards: same #2E2415 fill + 38% white border as the offer. */
+.upsellPage .getItem {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  box-shadow: none;
+}
+.getMedia {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.upsellPage .getMedia {
+  background: var(--surface);
+}
+.upsellImgPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: 12px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+.getBody {
+  padding: 22px 22px 26px;
+}
+/* Desktop: magazine rows — photo one side, text the other, alternating.
+   `order` flips the image cell on even rows. */
+@media (min-width: 720px) {
+  .getItem {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .getItem:nth-child(even) .getMedia {
+    order: 2;
+  }
+  .getMedia {
+    height: 100%;
+  }
+  .getBody {
+    align-self: center;
+    padding: 32px;
+  }
+}
+.getBadge {
+  display: inline-block;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--on-accent);
+  background: var(--orange);
+  padding: 5px 11px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.getTitle {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+@media (min-width: 720px) {
+  .getTitle {
+    font-size: 26px;
+  }
+}
+.getDesc {
+  margin: 12px 0 0;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+@media (min-width: 720px) {
+  .getDesc {
+    font-size: 18px;
+  }
+}
+
+/* ---------- Upsell: offer recap + price ---------- */
+/* Full-bleed band (.upsellPage .main is uncapped) — card stays 680.
+   Compound selector beats bare .offer so margin/padding don't get
+   stomped by the sales-page offer block further down this file. */
+.offer.upsellOfferBand {
+  width: 100%;
+  /* Most breathing room on the page — lands harder than card-to-card gaps. */
+  margin-top: var(--space-5);
+  padding: var(--space-3) 16px var(--space-3);
+  box-sizing: border-box;
+  /* Band is page bg (not a second brown). Same border token as the cards. */
+  background: var(--bg);
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+.offerInner {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.offer.upsellOfferBand .offerCard {
+  margin-top: 0;
+}
+.offerProduct {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 24px 22px 0;
+}
+/* Shadow lives in the upsell cover PNG (bg matched to this card). No
+   CSS box-shadow — that was the double-shadow look. */
+.offerProduct img {
+  width: 88px;
+  height: auto;
+  flex: none;
+  border-radius: 0;
+}
+.offerProduct h3 {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.offerProduct p {
+  margin: 5px 0 0;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.includedList {
+  list-style: none;
+  display: grid;
+  gap: 11px;
+  margin: 20px 22px 0;
+  padding: 20px 0 0;
+  border-top: 1px dashed var(--line-strong);
+}
+@media (min-width: 720px) {
+  .includedList {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 22px;
+  }
+}
+.includedList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+.includedList li svg {
+  flex: none;
+  margin-top: 2px;
+}
+.priceStrike {
+  margin-top: 30px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+}
+.priceStrike s {
+  margin-left: 6px;
+  color: var(--muted);
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+}
+.priceToday {
+  margin-top: 16px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: var(--muted);
+}
+.priceNow {
+  margin-top: 6px;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-align: center;
+  color: var(--text);
+}
+/* ---------- Article ---------- */
+.article {
+  padding: 26px 16px 0;
+}
+.article p {
+  margin: 0 0 15px;
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--text);
+  text-align: left;
+}
+.article h2 {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1.28;
+  /* Equal top/bottom so the subhead sits evenly between the paras around it
+     (prev p's 15px bottom margin collapses into the top; next p has no top). */
+  margin: 32px 0;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  text-align: center;
+}
+@media (min-width: 720px) {
+  .article h2 {
+    font-size: 30px;
+  }
+}
+.leadIn {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+.article strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.figure {
+  margin: 26px -16px;
+}
+@media (min-width: 720px) {
+  .figure {
+    margin: 28px 0;
+  }
+  .figureArt {
+    border-radius: var(--radius);
+  }
+}
+.figureArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+}
+/* KIT-034 (J78): the old way against the new way, as two columns of
+   bubbles: red shades for the old way, green shades for the new way. The
+   old way is the longer list. An arrow runs from the last step down to
+   the outcome, so the short column shows how little there is to do. */
+.ways {
+  padding: 18px 10px 4px;
+  border-radius: 12px;
+  background: #0a1643;
+}
+.waysGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.way {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+  text-align: center;
+}
+.wayHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #101828;
+}
+.wayHead b {
+  font-size: 14px;
+  font-weight: 800;
+}
+.waySteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.waySteps li {
+  position: relative;
+  margin-top: 22px;
+  padding: 9px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #101828;
+}
+/* the line that leads into each bubble */
+.waySteps li::before,
+.wayArrow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: currentColor;
+}
+.waySteps li::before {
+  top: -22px;
+  height: 22px;
+}
+.wayArrow {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 30px;
+}
+.wayArrow::before {
+  top: 0;
+  bottom: 6px;
+}
+.wayArrow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: -6px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid currentColor;
+}
+.wayEnd {
+  padding: 11px 8px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #101828;
+}
+.wayOld .waySteps li::before,
+.wayOld .wayArrow {
+  color: #f08a6b;
+}
+.wayOld .wayHead {
+  background: #ee7a59;
+}
+.wayOld .waySteps li {
+  background: #f6a48c;
+}
+.wayOld .wayEnd {
+  background: #e4572e;
+  color: #ffffff;
+}
+.wayNew .waySteps li::before,
+.wayNew .wayArrow {
+  color: #63c16b;
+}
+.wayNew .wayHead {
+  background: #4fb65a;
+}
+.wayNew .waySteps li {
+  background: #7fd086;
+}
+.wayNew .wayEnd {
+  background: #2f9e44;
+  color: #ffffff;
+}
+.ways .figCaption {
+  color: rgba(255, 255, 255, 0.82);
+}
+@media (min-width: 720px) {
+  .ways {
+    padding: 28px 28px 8px;
+  }
+  .waysGrid {
+    gap: 26px;
+  }
+  .wayHead {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .wayHead b {
+    font-size: 17px;
+  }
+  .waySteps li {
+    padding: 11px 14px;
+    font-size: 15px;
+  }
+  .wayEnd {
+    padding: 13px 14px;
+    font-size: 16px;
+  }
+}
+
+/* Square upsell section photos — reserves height before decode so the
+   offer block can't jump into the first viewport and trip the sticky bar. */
+.figureArtSquare {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+/* SALES-ANIM-V20: taller pills; titles clear of tags */
+/* SALES-PANELS-MOBILE-REFLOW + TITLE-SPACING: title in normal flow; gaps above
+   (pill→title) and below (subtitle→SVG) match via --anim-title-gap. */
+.figure.animPanel {
+  --anim-tag-top: 12px;
+  --anim-tag-h: 42px;
+  /* Visual air: pill→title and subtitle→wand tip should match.
+     gap-below is smaller than title-gap because the SVG still has ~8px
+     of empty space above the wand tip after the viewBox crop. */
+  --anim-title-gap: 24px; /* pill → title (visual) */
+  --anim-title-gap-below: 16px; /* subtitle → SVG box; +~8px SVG air → wand */
+  --anim-pad-top: 16px;
+  position: relative;
+  box-sizing: border-box;
+  margin: 36px 0 26px;
+  padding: var(--anim-pad-top) 12px 14px;
+  background: #2a2118;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.animPanelProblem {
+  border: 2.5px solid #c14235;
+}
+.animPanelSolution {
+  border: 2.5px solid #4d7a30;
+}
+.figure.animPanel .figureArt {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border-radius: 0;
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+/* margin-top clears the absolute pill, then adds --anim-title-gap of visible air. */
+.figure.animPanel .animTitle {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: calc(
+    var(--anim-tag-top) + var(--anim-tag-h) - var(--anim-pad-top) +
+      var(--anim-title-gap)
+  );
+  margin-right: 4px;
+  margin-bottom: var(--anim-title-gap-below);
+  margin-left: 4px;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: none;
+  filter: none;
+}
+.figure.animPanel .animTitleL1 {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #f6f1e8;
+  letter-spacing: 0;
+  text-shadow: none;
+  filter: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.figure.animPanel .animTitleL2 {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f6f1e8;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  filter: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.animPanelProblem .animTitleL1 {
+  font-size: 20px;
+}
+.figure.animPanel .figCaption {
+  font-size: 14px;
+  color: #a89a86;
+  position: relative;
+  z-index: 1;
+}
+/* Nestled in top-left — equal inset; taller fuller pill */
+.animWayTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 21px;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.animWayTagProblem {
+  background: #c14235;
+  color: #f6f1e8;
+}
+.animWayTagSolution {
+  background: #4d7a30;
+  color: #f6f1e8;
+}
+/* Callout type + box geometry are synced by AnimPanelSvg (text + padding). */
+.figure.animPanel .svgCalloutHead {
+  font-family: var(--font-sora), sans-serif;
+}
+.figure.animPanel .svgCalloutSub {
+  font-family: var(--font-sora), sans-serif;
+}
+.figure.animPanel .svgBarrierLabel {
+  font-family: var(--font-sora), sans-serif;
+}
+@media (max-width: 719px) {
+  .figure.animPanel {
+    --anim-pad-top: 14px;
+    --anim-title-gap: 24px;
+    --anim-title-gap-below: 16px;
+    padding: var(--anim-pad-top) 8px 12px;
+  }
+  .figure.animPanel .animTitle {
+    margin-right: 2px;
+    margin-left: 2px;
+    gap: 10px;
+  }
+  .figure.animPanel .animTitleL1 {
+    font-size: 26px;
+  }
+  .animPanelProblem .animTitleL1 {
+    font-size: 22px;
+  }
+  .figure.animPanel .animTitleL2 {
+    font-size: 16px;
+    line-height: 1.35;
+    padding: 0 12px;
+  }
+}
+.figCaption {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 10px 16px 0;
+  line-height: 1.5;
+  text-align: center;
+}
+@media (min-width: 720px) {
+  .figCaption {
+    padding: 10px 4px 0;
+  }
+}
+/* ---------- Bridge ---------- */
+.bridge {
+  padding: 18px 16px 0;
+  text-align: center;
+}
+/* Upsell: price signal under the “here's what you're getting” bridge. */
+.bridge h2 {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  text-align: center;
+}
+@media (min-width: 720px) {
+  .bridge h2 {
+    font-size: 30px;
+  }
+}
+.bridgeOrange {
+  color: var(--orange);
+}
+.bridgeFix {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+.captionEm {
+  font-weight: 700;
+}
+
+/* ---------- Offer ---------- */
+.offer {
+  margin-top: 26px;
+  padding: 26px 16px 32px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.offerCard {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-top: 10px;
+  box-shadow: 0 14px 40px var(--shadow);
+}
+/* Offer top = ecover baked studio #2E2415 — cover blends with no edge. */
+.upsellPage .offerCard {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  box-shadow: none;
+}
+/* Guarantee is a step LIGHTER than the offer (original sales-page #382b18). */
+.upsellPage .guarantee {
+  background: var(--surface-2);
+  border-top: 1px solid var(--line-strong);
+}
+.upsellPage .guarantee p {
+  /* 16px body on #382b18 — #ded7cd ~9.6:1. */
+  color: var(--muted);
+}
+.upsellPage .guarantee b {
+  color: var(--text);
+}
+/* Trust line under CTA: bright near-white so it reassures at click time. */
+.upsellPage .trust {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.upsellPage .decline {
+  color: var(--muted);
+  text-decoration-color: rgba(17, 24, 39, 0.3);
+}
+.upsellPage .decline:hover {
+  color: var(--text);
+}
+.upsellPage .decline:active {
+  opacity: 0.7;
+}
+/* Compare-at anchor: readable on phone, still below the $37 headline. */
+.upsellPage .priceStrike {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+.upsellPage .priceStrike s {
+  color: var(--muted);
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 3px;
+}
+/* Dotted divider under product title (included list). */
+.upsellPage .includedList {
+  border-top: 1px dashed var(--line-strong);
+}
+.upsellPage .footer {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+}
+/* Upsell 1: no full-bleed rules (offer band + footer). Upsell 2
+   keeps them. */
+.upsellPage:has(.player:not(.playerPortrait)) .offer.upsellOfferBand {
+  border-top: none;
+  border-bottom: none;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .footer {
+  border-top: none;
+}
+
+/* Upsell 1 (/order/k7m2qx) only. Upsell 2 keeps shared defaults. */
+.upsellPage:has(.player:not(.playerPortrait)) {
+  /* Same --bg as the offer band. Pre-reveal, the offer is not in the DOM
+     so this wrapper must fill the viewport or body cream shows below the video. */
+  flex: 1;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+.upsellPage:has(.player:not(.playerPortrait)) .upsellHeadline {
+  max-width: none;
+  font-size: 28px;
+  line-height: 1.3;
+}
+@media (min-width: 720px) {
+  .upsellPage:has(.player:not(.playerPortrait)) .upsellHeadline {
+    font-size: 32px;
+  }
+}
+.upsellPage:has(.player:not(.playerPortrait)) .upsellH2::after {
+  display: none;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .upsellH2 {
+  margin-top: var(--space-3);
+  margin-bottom: 0;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .offer.upsellOfferBand {
+  margin-top: var(--space-3);
+  padding-top: 0;
+}
+@media (min-width: 720px) {
+  .upsellPage:has(.player:not(.playerPortrait)) .upsellH2 {
+    margin-top: var(--space-4);
+  }
+  .upsellPage:has(.player:not(.playerPortrait)) .offer.upsellOfferBand {
+    margin-top: var(--space-4);
+    padding-top: 0;
+  }
+}
+.upsellPage:has(.player:not(.playerPortrait)) .offerHero .tag,
+.upsellPage:has(.player:not(.playerPortrait)) .offerHero .val,
+.upsellPage:has(.player:not(.playerPortrait)) .stackLabel,
+.upsellPage:has(.player:not(.playerPortrait)) .btag,
+.upsellPage:has(.player:not(.playerPortrait)) .bonus span,
+.upsellPage:has(.player:not(.playerPortrait)) .bval,
+.upsellPage:has(.player:not(.playerPortrait)) .totline,
+.upsellPage:has(.player:not(.playerPortrait)) .guarantee b,
+.upsellPage:has(.player:not(.playerPortrait)) .decline,
+.upsellPage:has(.player:not(.playerPortrait)) .upsellImgPlaceholder,
+.upsellPage:has(.player:not(.playerPortrait)) .stickyCta,
+.upsellPage:has(.player:not(.playerPortrait)) .sTxt b,
+.upsellPage:has(.player:not(.playerPortrait)) .sTxt > span,
+.upsellPage:has(.player:not(.playerPortrait)) .stickyCtaAction,
+.upsellPage:has(.player:not(.playerPortrait)) .footer {
+  font-size: 16px;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .offerHero .val {
+  font-weight: 600;
+  color: var(--text);
+}
+.upsellPage:has(.player:not(.playerPortrait)) .today {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+/* /upsell/1 price section — matches docs/design/upsell-1-price-block-mockup-v15.html */
+.u1Price {
+  text-align: center;
+  margin-top: 28px;
+  padding: 0 18px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.u1PriceStack > * {
+  display: block;
+  margin: 0;
+}
+.u1PriceLabel {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.u1PriceName {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+  text-wrap: balance;
+  margin-top: 6px;
+}
+.u1PriceSupport {
+  display: block;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-top: 6px;
+}
+.u1Plus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 12px;
+}
+.u1Plus::before,
+.u1Plus::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+.u1Plus span {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.u1Bonuses {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.u1PriceCard {
+  margin: 20px 0 36px;
+  padding: 18px 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.u1PriceCard > * {
+  display: block;
+  margin: 0;
+}
+.u1Was {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  text-decoration: line-through;
+  text-decoration-color: #b91c1c;
+  text-decoration-thickness: 3px;
+  margin-top: 8px;
+}
+.u1PriceNow {
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+}
+.u1PriceCard .u1Save {
+  display: inline-block;
+  margin-top: 14px;
+  background: #15803d;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 22px;
+  border-radius: 999px;
+}
+.u1Price .cta {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-radius: 12px;
+  padding: 20px 16px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.u1Price .trust {
+  padding-bottom: 40px;
+}
+
+.upsellPage:has(.player:not(.playerPortrait)) .offerHero .cover,
+.upsellPage:has(.player:not(.playerPortrait)) .mini {
+  aspect-ratio: 144 / 193;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  overflow: hidden;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .offerHero .cover img,
+.upsellPage:has(.player:not(.playerPortrait)) .mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .mini {
+  width: 96px;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .bBody > div:not(.mini) {
+  flex: 1;
+  min-width: 0;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .bonus b {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .bonus {
+  padding: 0 14px 14px;
+  overflow: hidden;
+}
+.upsellPage:has(.player:not(.playerPortrait)) .bonus .btag {
+  display: block;
+  margin: 0 -14px 10px;
+  border-radius: 0;
+}
+
+.offerHero {
+  display: flex;
+  gap: 16px;
+  padding: 18px 18px 6px;
+  align-items: flex-start;
+}
+.offerHero .cover {
+  width: 96px;
+  flex: none;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px var(--shadow);
+}
+.offerHero .cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.offerHero .cover .upsellImgPlaceholder {
+  width: 100%;
+  aspect-ratio: 144 / 193;
+  padding: 8px;
+  font-size: 11px;
+}
+.mini .upsellImgPlaceholder {
+  width: 100%;
+  aspect-ratio: 144 / 193;
+  padding: 4px;
+  font-size: 9px;
+}
+.offerHero h3 {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.offerHero .tag {
+  color: var(--muted);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13.5px;
+  margin-top: 4px;
+}
+.offerHero .val {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.offerHero .val s {
+  color: var(--muted);
+}
+.stackLabel {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--orange);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px 2px;
+}
+.stackLabel::before,
+.stackLabel::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 18px 4px;
+}
+.bonus {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 14px;
+}
+.btag {
+  display: inline-block;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+  background: var(--orange);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+/* .bonus span otherwise paints these cream (#cfc2ac) — 1.52:1 on orange. */
+.bonus .btag {
+  color: var(--accent-ink);
+}
+.bBody {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.mini {
+  width: 52px;
+  flex: none;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px var(--shadow);
+}
+.mini img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bonus b {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  display: block;
+}
+.bonus span {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.55;
+  display: block;
+  margin-top: 3px;
+}
+.bval {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bval s {
+  color: var(--muted);
+  font-weight: 500;
+}
+.bval em {
+  font-style: normal;
+  color: var(--orange);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.priceBlock {
+  text-align: center;
+  padding: 22px 18px 6px;
+}
+.totline {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.totline s {
+  color: var(--muted);
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+  margin-left: 6px;
+}
+.today {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.now {
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+.note {
+  color: var(--muted);
+  font-size: 15.5px;
+  margin-top: 2px;
+}
+.cta {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 18px auto 8px;
+  background: var(--orange);
+  color: var(--on-accent);
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  text-align: center;
+  text-decoration: none;
+  padding: 17px 20px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.cta:hover {
+  background: var(--orange-deep);
+}
+.cta:active {
+  transform: scale(0.985);
+}
+.cta:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+/* Second line on two-line upsell CTAs — sales page CTAs stay single-line. */
+.ctaSub {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* Upsell-only decline control — sales page has no decline path.
+   Deliberately small, centered, and quiet: the "no" path should never
+   compete visually with the CTA above it. */
+.decline {
+  display: block;
+  max-width: 460px;
+  margin: 22px auto 24px;
+  padding: 0 22px;
+  background: none;
+  border: none;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(75, 85, 99, 0.5);
+  cursor: pointer;
+}
+.decline:hover {
+  color: var(--text);
+}
+.decline:active {
+  opacity: 0.7;
+}
+.decline:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+/* 3-minute upsell reveal gate — sales page has no timed gate. */
+.offerGated {
+  display: none;
+}
+.offerReveal {
+  opacity: 0;
+  transition-property: opacity;
+  transition-timing-function: linear;
+}
+.offerRevealShown {
+  opacity: 1;
+}
+.trust {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 16px 20px;
+}
+.trust span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.guarantee {
+  display: flex;
+  gap: 14px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--line-strong);
+  padding: 18px;
+}
+.guarantee .gIc {
+  flex: none;
+  margin-top: 2px;
+}
+.guarantee p {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0;
+}
+.guarantee b {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 15.5px;
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text);
+}
+
+/* ---------- Comments: preview + bottom sheet ---------- */
+/* Variant A (docs/design/comments-box-mockup-v1.html): recessed field.
+   Scoped here so nothing else on the sales page inherits these. */
+.commentsPreview,
+.cPanel {
+  --comments-box: var(--surface);
+  --comments-box-hover: var(--surface-2);
+  --comments-input: var(--bg);
+  --comments-field-edge: var(--line-strong);
+  --comments-border: var(--line-strong);
+  --comments-muted-hover: var(--text);
+  --comments-line: var(--line);
+  --comments-body: var(--text);
+  --comments-avatar: var(--bg);
+}
+
+.commentsPreview {
+  margin: 14px 16px 0;
+  background: var(--comments-box);
+  border: 1px solid var(--comments-border);
+  border-radius: 18px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.commentsPreview:hover,
+.commentsPreview:active {
+  background: var(--comments-box-hover);
+  --muted: var(--comments-muted-hover);
+}
+.cpHead {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--comments-body);
+}
+.cpHead span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12.5px;
+  margin-left: 5px;
+}
+.cpRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cpRow .cAvatar {
+  width: 28px;
+  height: 28px;
+}
+.cpFakeInput {
+  flex: 1;
+  background: var(--comments-input);
+  border: 1px solid var(--comments-field-edge);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.cAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+}
+.cAvatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cAvatarGuest {
+  color: var(--comments-avatar);
+}
+
+.cSheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+}
+.cSheetOpen {
+  display: block;
+}
+.cBackdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.cPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  max-width: 680px;
+  height: 78vh;
+  background: var(--comments-box);
+  border: 1px solid var(--comments-border);
+  border-bottom: none;
+  border-radius: 18px 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  animation: sheetUp 0.25s ease;
+}
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.cGrab {
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--comments-border);
+  margin: 10px auto 0;
+}
+.cHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 12px;
+  border-bottom: 1px solid var(--comments-line);
+}
+.cHead b {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.cHead span {
+  color: var(--muted);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.cHead button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 6px;
+}
+.cChips {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px 4px;
+}
+.chip {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--comments-input);
+  color: var(--text);
+  border: 1px solid var(--comments-field-edge);
+  border-radius: 9px;
+  padding: 7px 15px;
+  cursor: pointer;
+}
+.chipActive {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.cList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 18px 16px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cList::-webkit-scrollbar {
+  display: none;
+}
+.cItem {
+  display: flex;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--comments-line);
+}
+.cItem:last-child {
+  border-bottom: none;
+}
+.cMain {
+  min-width: 0;
+}
+.cMeta {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cItem p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 4px 0 0;
+  color: var(--comments-body);
+}
+.cActs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cActs svg {
+  cursor: pointer;
+}
+.gap {
+  width: 10px;
+}
+.cbtn {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+.cbtnOn {
+  color: var(--orange);
+}
+.cbtnOn svg {
+  stroke-width: 2.5;
+}
+.cComposer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--comments-line);
+  background: var(--comments-box);
+}
+.cComposer input {
+  flex: 1;
+  background: var(--comments-input);
+  border: 1px solid var(--comments-field-edge);
+  border-radius: 999px;
+  padding: 11px 16px;
+  color: var(--text);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 14.5px;
+  outline: none;
+}
+.cComposer input:focus {
+  border: 2px solid var(--orange);
+}
+.cComposer input::placeholder {
+  color: var(--muted);
+}
+.cComposer button {
+  background: var(--orange);
+  border: none;
+  color: var(--accent-ink);
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* ---------- FAQ ---------- */
+.faq {
+  padding: 38px 16px 0;
+}
+.faq h2 {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 16px 28px 16px 0;
+  position: relative;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 4px;
+  top: 12px;
+  color: var(--orange);
+  font-size: 22px;
+  font-weight: 500;
+  transition: transform 0.15s ease;
+}
+.faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq details p {
+  color: var(--muted);
+  font-size: 16.5px;
+  padding: 0 0 18px;
+}
+
+.finalCta {
+  padding: 34px 16px 8px;
+  text-align: center;
+}
+.finalCta p {
+  font-size: 17px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.finalCta .cta {
+  width: 100%;
+  margin: 14px auto 0;
+}
+
+.footer {
+  margin-top: 44px;
+  border-top: 1px solid var(--line);
+  padding: 24px 16px 34px;
+  text-align: center;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+}
+.footer a {
+  color: var(--muted);
+  text-decoration: none;
+  margin: 0 9px;
+  cursor: pointer;
+}
+.footer a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.footer a:active {
+  opacity: 0.7;
+}
+.cop {
+  margin-top: 12px;
+}
+
+/* ---------- Sticky CTA ---------- */
+/* Reset .page prose (18.5px / 1.7) so the bar sizes to its own UI text. */
+.stickyCta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--bar);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--muted);
+  box-shadow: 0 -10px 30px var(--shadow);
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.25;
+  transform: translateY(110%);
+  transition: transform 0.28s ease;
+  /* Never participate in document flow / full-page screenshot stacking
+     as an in-flow sibling — fixed + off-screen until shown. */
+  pointer-events: none;
+  visibility: hidden;
+}
+.stickyCtaShow {
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+}
+/* Cover already has contact shadow on sticky-bar-matched bg — no CSS shadow. */
+.stickyThumb {
+  width: 40px;
+  height: auto;
+  flex: none;
+  border-radius: 3px;
+}
+.sTxt {
+  flex: 1;
+  min-width: 0;
+}
+.sTxt b {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 14.5px;
+  display: block;
+  line-height: 1.25;
+}
+/* Direct child only — not .sTxtLead nested inside the product-name <b>. */
+.sTxt > span {
+  font-family: var(--font-sora), sans-serif;
+  font-size: 12.5px;
+  line-height: 1.3;
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.sTxtPrice {
+  color: var(--orange);
+}
+@media (max-width: 719px) {
+  .sTxtLead {
+    display: none;
+  }
+}
+.stickyCta a,
+.stickyCtaAction {
+  flex: none;
+  background: var(--orange);
+  color: var(--on-accent);
+  text-decoration: none;
+  font-family: var(--font-sora), sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  padding: 12px 20px;
+  border-radius: 11px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.stickyCta a:hover,
+.stickyCtaAction:hover {
+  background: var(--orange-deep);
+}
+.stickyCta a:active,
+.stickyCtaAction:active {
+  transform: scale(0.985);
+}
+.stickyCtaAction:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* KIT-019 (J46): the dark version, in the style of a video site. It sits
+   on the same element as .page and only changes the colors. */
+.pageDark {
+  --bg: #0f0f0f;
+  --header: #0f0f0f;
+  --surface: #1c1c1c;
+  --surface-2: #272727;
+  --line: #3a3a3a;
+  --line-strong: #5a5a5a;
+  --text: #f1f1f1;
+  --muted: #aaaaaa;
+  --orange: #3ea6ff;
+  --orange-deep: #65b8ff;
+  --foam: #272727;
+  --slate: #8a8a8a;
+  --card: #181818;
+  --on-accent: #0f0f0f;
+  --bar: rgba(15, 15, 15, 0.98);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --hover: rgba(255, 255, 255, 0.08);
+}
+/* The header and its menu use the site's own color names; in the dark
+   version they get dark values too. */
+.pageDark .salesHeader {
+  --page: #0f0f0f;
+  --surface: #1c1c1c;
+  --surface-2: #272727;
+  --surface-bar: #0f0f0f;
+  --border-bar: #272727;
+  --border: #3a3a3a;
+  --border-strong: #5a5a5a;
+  --ink: #f1f1f1;
+  --muted: #aaaaaa;
+  --muted-strong: #cfcfcf;
+  --link: #3ea6ff;
+}
+
+/* KIT-018 (J45): placeholders of the template. */
+/* KIT-019 (J46): the video placeholder looks like a player. */
+.templateVideo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, #2a2f3a 0%, #111318 70%);
+  color: #ffffff;
+}
+.tvCenter {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.tvPlay {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+.tvPlay svg {
+  margin-left: 5px;
+}
+.tvBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 14px 10px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+.tvProgress {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.tvProgress span {
+  display: block;
+  width: 18%;
+  height: 100%;
+  border-radius: 2px;
+  background: #ff3b30;
+}
+.tvControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 9px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+}
+.tvSpacer {
+  flex: 1;
+}
+
+.templateAvatar {
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: #ffffff;
+  font-weight: 700;
+}

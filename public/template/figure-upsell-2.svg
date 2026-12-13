@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 765" width="1360" height="765">
+<rect width="1360" height="765" fill="#f3f5f8"/>
+<g font-family="Inter, Helvetica, Arial, sans-serif">
+<rect x="90" y="90" width="540" height="585" rx="22" fill="#ffffff" stroke="#c3c9d4" stroke-width="3"/>
+<rect x="730" y="90" width="540" height="585" rx="22" fill="#ffffff" stroke="#15803d" stroke-width="4"/>
+<text x="360" y="160" text-anchor="middle" font-size="34" font-weight="800" fill="#111827">From scratch</text>
+<text x="1000" y="160" text-anchor="middle" font-size="34" font-weight="800" fill="#15803d">Done for you</text>
+<g fill="none" stroke="#98a1b0" stroke-width="4">
+<rect x="150" y="215" width="40" height="40" rx="8"/><rect x="150" y="305" width="40" height="40" rx="8"/><rect x="150" y="395" width="40" height="40" rx="8"/><rect x="150" y="485" width="40" height="40" rx="8"/><rect x="150" y="575" width="40" height="40" rx="8"/>
+</g>
+<g fill="#c3c9d4">
+<rect x="220" y="225" width="330" height="20" rx="10"/><rect x="220" y="315" width="280" height="20" rx="10"/><rect x="220" y="405" width="340" height="20" rx="10"/><rect x="220" y="495" width="250" height="20" rx="10"/><rect x="220" y="585" width="310" height="20" rx="10"/>
+</g>
+<g fill="#15803d">
+<rect x="790" y="215" width="40" height="40" rx="8"/><rect x="790" y="305" width="40" height="40" rx="8"/><rect x="790" y="395" width="40" height="40" rx="8"/><rect x="790" y="485" width="40" height="40" rx="8"/><rect x="790" y="575" width="40" height="40" rx="8"/>
+</g>
+<g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M799 236l8 8 15-17"/><path d="M799 326l8 8 15-17"/><path d="M799 416l8 8 15-17"/><path d="M799 506l8 8 15-17"/><path d="M799 596l8 8 15-17"/>
+</g>
+<g fill="#111827" fill-opacity="0.75">
+<rect x="860" y="225" width="330" height="20" rx="10"/><rect x="860" y="315" width="280" height="20" rx="10"/><rect x="860" y="405" width="340" height="20" rx="10"/><rect x="860" y="495" width="250" height="20" rx="10"/><rect x="860" y="585" width="310" height="20" rx="10"/>
+</g>
+</g>
+</svg>
