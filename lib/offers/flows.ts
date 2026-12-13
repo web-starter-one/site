@@ -1,3 +1,5 @@
+// KIT-038: the labels of the four products are their names in kit.products.json.
+import products from "@/kit.products.json";
 import {
   BUMP_PRODUCT_KEY,
   UPSELL_1_KEY,
@@ -50,7 +52,7 @@ export const OFFER_FLOWS: Record<OfferFlowKey, OfferFlow> = {
         key: FRONTEND_PRODUCT_KEY,
         productKey: FRONTEND_PRODUCT_KEY,
         role: "frontend",
-        label: "Demo Main Product",
+        label: products[FRONTEND_PRODUCT_KEY].name,
       },
       {
         key: FIRE_APP_PRODUCT_KEY,
@@ -62,20 +64,20 @@ export const OFFER_FLOWS: Record<OfferFlowKey, OfferFlow> = {
         key: BUMP_PRODUCT_KEY,
         productKey: BUMP_PRODUCT_KEY,
         role: "bump",
-        label: "Demo Order Bump",
+        label: products[BUMP_PRODUCT_KEY].name,
       },
       {
         key: UPSELL_1_KEY,
         productKey: UPSELL_1_KEY,
         role: "upsell",
-        label: "Demo Upsell 1",
+        label: products[UPSELL_1_KEY].name,
         token: UPSELL_1_ORDER_TOKEN,
       },
       {
         key: UPSELL_2_KEY,
         productKey: UPSELL_2_KEY,
         role: "upsell",
-        label: "Demo Upsell 2",
+        label: products[UPSELL_2_KEY].name,
         token: UPSELL_2_ORDER_TOKEN,
       },
     ],

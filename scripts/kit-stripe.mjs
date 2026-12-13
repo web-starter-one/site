@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { connect, databaseUrl } from "./kit-db.mjs";
-import { ensureDemoProducts, ensureDomain } from "./kit-stripe-setup.mjs";
+import { ensureDomain, ensureProducts, readProducts } from "./kit-stripe-setup.mjs";
 
 function modeOf(key) {
   if (!key) return null;
@@ -177,18 +177,25 @@ async function main() {
     console.log(failLine(err, "domain"));
   }
 
-  // 3. The demo products, in a sandbox only.
+  // 3. The products of kit.products.json, in a sandbox only (KIT-038).
   try {
-    const result = await ensureDemoProducts(stripe, client, mode);
+    const { specs, problems } = readProducts();
+    for (const problem of problems) {
+      console.log(`kit-stripe: products, ${problem}`);
+    }
+    const result = await ensureProducts(stripe, client, mode, specs);
     if (result.skipped) {
-      console.log(`kit-stripe: demo products skipped, ${result.skipped}`);
+      console.log(`kit-stripe: products skipped, ${result.skipped}`);
     } else {
       console.log(
-        `kit-stripe: demo products made ${result.made.length}, kept ${result.kept.length}`,
+        `kit-stripe: products made ${result.made.length}, changed ${result.changed.length}, kept ${result.kept.length}`,
       );
+      for (const failure of result.failed) {
+        console.log(failLine(failure.err, `product ${failure.key}`));
+      }
     }
   } catch (err) {
-    console.log(failLine(err, "demo products"));
+    console.log(failLine(err, "products"));
   }
 
   await client.end().catch(() => {});

@@ -1,0 +1,28 @@
+{
+  "main-product": {
+    "name": "Demo Main Product",
+    "description": "The complete step-by-step guide, with lifetime access.",
+    "image": "/template/product-main.svg",
+    "price": 37
+  },
+  "order-bump": {
+    "name": "Demo Order Bump",
+    "description": "Add the fast track and get your first result in half the time. One payment, yours to keep.",
+    "image": "/template/product-bump.svg",
+    "price": 77
+  },
+  "upsell-1": {
+    "name": "Demo Upsell 1",
+    "description": "The complete step-by-step system.",
+    "image": "/template/cover-upsell-1.svg",
+    "price": 497,
+    "offerPrice": 197
+  },
+  "upsell-2": {
+    "name": "Demo Upsell 2",
+    "description": "The done-for-you pack.",
+    "image": "/template/cover-upsell-2.svg",
+    "price": 197,
+    "offerPrice": 97
+  }
+}
