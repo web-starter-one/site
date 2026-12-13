@@ -56,7 +56,6 @@ export default function MembersNav({
     ];
     if (isAdmin) {
       next.push({ href: "/admin", label: "Admin" });
-      next.push({ href: "/admin/split-tests", label: "Split Tests" });
     }
     return next;
   }, [isAdmin]);

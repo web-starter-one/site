@@ -148,19 +148,9 @@ export default function NavAvatarMenu({
               Account
             </Link>
             {isAdmin && (
-              <>
-                <Link href="/admin" role="menuitem" onClick={closeMenu} className={MENU_ITEM_CLASS}>
-                  Admin
-                </Link>
-                <Link
-                  href="/admin/split-tests"
-                  role="menuitem"
-                  onClick={closeMenu}
-                  className={MENU_ITEM_CLASS}
-                >
-                  Split Tests
-                </Link>
-              </>
+              <Link href="/admin" role="menuitem" onClick={closeMenu} className={MENU_ITEM_CLASS}>
+                Admin
+              </Link>
             )}
           </div>
 
