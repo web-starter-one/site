@@ -61,7 +61,7 @@ At the next deploy the website brings its Stripe account and its database in lin
 
 - Never change a product or a price in Stripe's dashboard, and never write to the tables `products` or `product_prices` by hand. The file wins at the next deploy.
 - A new amount gets a new price in Stripe. The old one stays there and is not used.
-- This works while the website's Stripe account is in test mode, which is how it starts. Taking real payments is set up later, as its own step.
+- This works on the test account the website starts on, and on the owner's own Stripe account once it is connected. Each time the website is published, it makes its products in the account it is on. Connecting the owner's account is its own step: Go live.
 
 The words that sell a product are not in that file. The sales page's are in `app/sales-page/template-sales-page.tsx`, the offers' in `lib/sales/template-upsells.ts`. When a product's name or price changes, read those two files for places that say the old name or the old price in words, and change them too. One of them is the crossed-out regular price on each offer's page: it is written out in `lib/sales/template-upsells.ts`, as `regularAmount`.
 

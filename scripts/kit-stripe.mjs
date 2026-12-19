@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { connect, databaseUrl } from "./kit-db.mjs";
-import { ensureDomain, ensureProducts, readProducts } from "./kit-stripe-setup.mjs";
+import { ensureDomain, ensureProducts, ensureWebhook, readProducts } from "./kit-stripe-setup.mjs";
 
 function modeOf(key) {
   if (!key) return null;
@@ -44,75 +44,6 @@ function failLine(err, step = "") {
   }
   const label = step ? `${step}: ` : "";
   return `kit-stripe: FAILED ${label}${code} ${message.slice(0, 200)}`.trim();
-}
-
-async function upsertSetting(client, key, value) {
-  await client.query(
-    `insert into public.kit_settings (key, value, updated_at)
-     values ($1, $2, now())
-     on conflict (key) do update set value = excluded.value, updated_at = now()`,
-    [key, value],
-  );
-}
-
-async function readSetting(client, key) {
-  const result = await client.query(
-    "select value from public.kit_settings where key = $1",
-    [key],
-  );
-  return result.rows[0]?.value ?? null;
-}
-
-// The webhook: one endpoint of ours at the site's address, its secret kept
-// in the site's database. Returns the line to print.
-async function ensureWebhook(stripe, client, mode, url) {
-  const secretKey = `stripe_webhook_secret_${mode}`;
-  const urlKey = `stripe_webhook_url_${mode}`;
-
-  const listed = await stripe.webhookEndpoints.list({ limit: 100 });
-  const ours = listed.data.filter((endpoint) => endpoint.metadata?.site_kit === "1");
-
-  for (const endpoint of ours) {
-    if (endpoint.url !== url) {
-      await stripe.webhookEndpoints.del(endpoint.id);
-    }
-  }
-
-  const matching = ours.find((endpoint) => endpoint.url === url);
-  const storedSecret = await readSetting(client, secretKey);
-  const storedUrl = await readSetting(client, urlKey);
-  if (matching && storedSecret && storedUrl === url) {
-    return `kit-stripe: webhook kept (${mode})`;
-  }
-
-  if (matching) {
-    await stripe.webhookEndpoints.del(matching.id);
-  }
-
-  const created = await stripe.webhookEndpoints.create({
-    url,
-    description: "Site kit",
-    metadata: { site_kit: "1" },
-    enabled_events: [
-      "checkout.session.completed",
-      "checkout.session.async_payment_succeeded",
-      "checkout.session.async_payment_failed",
-      "payment_intent.succeeded",
-      "invoice.paid",
-      "invoice.payment_failed",
-      "customer.subscription.updated",
-      "customer.subscription.deleted",
-    ],
-  });
-
-  const returnedSecret = created.secret;
-  if (typeof returnedSecret !== "string" || returnedSecret.length === 0) {
-    return "kit-stripe: FAILED missing_secret webhook secret was not returned";
-  }
-
-  await upsertSetting(client, secretKey, returnedSecret);
-  await upsertSetting(client, urlKey, url);
-  return `kit-stripe: webhook created (${mode})`;
 }
 
 // KIT-032: three steps, each on its own. A step that fails prints its line
@@ -177,7 +108,7 @@ async function main() {
     console.log(failLine(err, "domain"));
   }
 
-  // 3. The products of kit.products.json, in a sandbox only (KIT-038).
+  // 3. The products of kit.products.json (KIT-038), in the account the site is on (KIT-039).
   try {
     const { specs, problems } = readProducts();
     for (const problem of problems) {
