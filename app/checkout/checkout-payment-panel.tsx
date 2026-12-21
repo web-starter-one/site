@@ -2,7 +2,6 @@
 
 import { useState, useRef, type FormEvent } from "react";
 import {
-  ContactDetailsElement,
   ExpressCheckoutElement,
   PaymentElement,
   type StripeCheckoutElementsValue,
@@ -11,6 +10,9 @@ import type { StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js
 import { CHECKOUT_RETURN_PATH } from "@/lib/checkout/config";
 import { track } from "@/lib/tracking/track";
 import { formatMoney } from "./checkout-types";
+
+// What counts as an email address on this form.
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 // Express Checkout (the one-click Link/wallet button row) and the
 // Payment Element (card entry) both ultimately call the same
@@ -62,14 +64,43 @@ export default function CheckoutPaymentPanel({
   disablePay: boolean;
   /**
    * KIT-023 (J49): true for a visitor who is not signed in. The form then
-   * shows Stripe's own email field, which also lets a returning buyer sign
-   * in to Link. A signed-in member's email is already on the checkout.
+   * asks for the email, and it has to be there before the card is charged:
+   * the buyer's account is made from it. Stripe's own email field is not
+   * used, because it calls the email optional. A signed-in member's email
+   * is already on the checkout.
    */
   collectEmail?: boolean;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  // The last email Stripe took for this checkout.
+  const savedEmailRef = useRef<string | null>(null);
   const paymentMethodTypeRef = useRef<string>("card");
+
+  // Puts the typed email on the checkout. True only when Stripe took it.
+  async function saveEmail(): Promise<boolean> {
+    const value = email.trim();
+    if (!EMAIL_PATTERN.test(value)) {
+      setEmailError("Enter your email address. Your login is sent to it.");
+      return false;
+    }
+    try {
+      const result = await checkout.updateEmail(value);
+      if (result.type === "error") {
+        setEmailError(result.error.message);
+        return false;
+      }
+    } catch {
+      setEmailError("We could not save your email. Please try again.");
+      return false;
+    }
+    savedEmailRef.current = value;
+    setEmailError(null);
+    return true;
+  }
 
   const totalLabel =
     totalDeltaMinorUnits === 0
@@ -119,6 +150,33 @@ export default function CheckoutPaymentPanel({
     }
     setError(null);
 
+    // A wallet purchase needs the buyer's email as much as a card
+    // purchase does: the account is made from it. The email typed on
+    // this form is used when there is one, otherwise the email the
+    // wallet gave. With neither, or when Stripe does not take it,
+    // nothing is charged and the form asks for the email.
+    if (collectEmail) {
+      const typed = email.trim();
+      const fromWallet = (event.billingDetails?.email ?? "").trim();
+      const value = EMAIL_PATTERN.test(typed) ? typed : fromWallet;
+      let taken = EMAIL_PATTERN.test(value) && savedEmailRef.current === value;
+      if (!taken && EMAIL_PATTERN.test(value)) {
+        try {
+          const result = await checkout.updateEmail(value);
+          taken = result.type !== "error";
+        } catch {
+          taken = false;
+        }
+        if (taken) savedEmailRef.current = value;
+      }
+      if (!taken) {
+        event.paymentFailed({ reason: "fail" });
+        setEmailError("Enter your email address. Your login is sent to it.");
+        emailInputRef.current?.focus();
+        return;
+      }
+    }
+
     const expressMethod =
       event.expressPaymentType === "apple_pay"
         ? "apple_pay"
@@ -166,6 +224,12 @@ export default function CheckoutPaymentPanel({
     setSubmitting(true);
     setError(null);
 
+    if (collectEmail && !(await saveEmail())) {
+      setSubmitting(false);
+      emailInputRef.current?.focus();
+      return;
+    }
+
     const method = paymentMethodTypeRef.current || "card";
     try {
       track("checkout_payment_attempted", { method });
@@ -209,12 +273,41 @@ export default function CheckoutPaymentPanel({
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <form onSubmit={handlePaymentSubmit} className="flex flex-col gap-5">
+      <form noValidate onSubmit={handlePaymentSubmit} className="flex flex-col gap-5">
         {collectEmail ? (
           <div className="flex flex-col gap-1.5">
-            <ContactDetailsElement />
-            <p className="text-sm text-muted">
-              Your login is sent to this email.
+            <label
+              htmlFor="checkout-email"
+              className="text-sm font-medium text-ink"
+            >
+              Email address
+            </label>
+            <input
+              ref={emailInputRef}
+              id="checkout-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError(null);
+              }}
+              onBlur={() => {
+                if (email.trim()) void saveEmail();
+              }}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby="checkout-email-note"
+              className="min-h-12 w-full rounded-[10px] border border-border-strong bg-white px-3.5 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            />
+            <p
+              id="checkout-email-note"
+              className={`text-sm ${emailError ? "text-error" : "text-muted"}`}
+              role={emailError ? "alert" : undefined}
+            >
+              {emailError ?? "Your login is sent to this email."}
             </p>
           </div>
         ) : null}
